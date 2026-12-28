@@ -31,7 +31,8 @@ class ParseTests:
         ]
 
     def test_clean_label_removes_non_printable_controls(self):
-        assert _clean_label("ssh\\x7f\\x85\\u202e service") == "ssh service"
+        value = "ssh" + "".join(map(chr, (0x7F, 0x85, 0x202E))) + " service"
+        assert _clean_label(value) == "ssh service"
 
     def test_requested_ports_come_from_scaninfo_not_from_answers(self):
         scan = NmapScan.load(FIXTURES / "nmap_two_hosts.xml")

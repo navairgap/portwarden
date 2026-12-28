@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import stat
+from datetime import datetime, timezone
 from pathlib import Path
 
 from portwarden.cli import main
@@ -24,6 +25,7 @@ def run(capsys, *argv: str) -> dict | str | int:
 
 
 def test_full_operator_workflow(tmp_path, capsys):  # type: ignore[no-untyped-def]
+    scan_time = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
     workdir = tmp_path / "state"
     workdir.mkdir()
 
@@ -35,6 +37,8 @@ def test_full_operator_workflow(tmp_path, capsys):  # type: ignore[no-untyped-de
         str(FIXTURES / "nmap_two_hosts.xml"),
         "--scope",
         SCOPE,
+        "--scanned-at",
+        scan_time,
     )
     assert payload["status"] == "complete"
     assert payload["scope_fingerprint"].startswith("sha256:")
@@ -59,6 +63,8 @@ def test_full_operator_workflow(tmp_path, capsys):  # type: ignore[no-untyped-de
         str(FIXTURES / "nmap_two_hosts_later.xml"),
         "--scope",
         SCOPE,
+        "--scanned-at",
+        scan_time,
         "--include-closed",
     )
     current.write_text(json.dumps(later, indent=2, sort_keys=True) + "\n")
