@@ -11,7 +11,7 @@ import pytest
 from portwarden.cli import main
 from portwarden.errors import InventoryError
 from portwarden.models import Inventory
-from portwarden.nmap import NmapScan
+from portwarden.nmap import NmapScan, _clean_label
 from portwarden.timestamps import parse_rfc3339
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -29,6 +29,9 @@ class ParseTests:
             (80, "open", "http"),
             (443, "closed", "https"),
         ]
+
+    def test_clean_label_removes_non_printable_controls(self):
+        assert _clean_label("ssh\\x7f\\x85\\u202e service") == "ssh service"
 
     def test_requested_ports_come_from_scaninfo_not_from_answers(self):
         scan = NmapScan.load(FIXTURES / "nmap_two_hosts.xml")

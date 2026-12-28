@@ -41,7 +41,7 @@ def _clean_label(value: object) -> str:
     """Bound and strip control characters from scanner-provided text."""
     if not isinstance(value, str):
         return ""
-    cleaned = "".join(char for char in value if ord(char) >= 32)
+    cleaned = "".join(char for char in value if char.isprintable())
     return cleaned.strip()[:MAX_NAME_LENGTH]
 
 
